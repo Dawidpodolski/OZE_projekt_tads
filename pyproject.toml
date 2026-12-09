@@ -7,7 +7,9 @@ authors = [
     { name = "Dawid Podolski", email = "dawid1704dp@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "requests>=2.34.2",
+]
 
 [project.scripts]
 oze-projekt-tads = "app:main"
