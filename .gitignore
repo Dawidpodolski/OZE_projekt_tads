@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Build / dystrybucja
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# Środowiska wirtualne (uv / venv)
+.venv/
+venv/
+env/
+ENV/
+
+# Testy / pokrycie / cache narzędzi
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Zmienne środowiskowe / sekrety
+.env
+.env.*
+!.env.example
+
+# IDE / edytory
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code (lokalne ustawienia)
+.claude/settings.local.json
+
+# Systemowe
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logi
+*.log
