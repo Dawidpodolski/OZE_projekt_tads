@@ -13,9 +13,12 @@ wheels/
 
 # Środowiska wirtualne (uv / venv)
 .venv/
-venv/
-env/
-ENV/
+__pycache__/
+*.pyc
+.env
+instance/
+*.db
+.pytest_cache/
 
 # Testy / pokrycie / cache narzędzi
 .pytest_cache/
