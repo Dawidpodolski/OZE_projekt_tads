@@ -14,7 +14,7 @@ class User(UserMixin, db.Model):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="analyst")
 
-    analyses: Mapped[list["SavedAnalysis"]] = relationship(back_populates="owner", cascade="all, delete-orphan")
+    installations: Mapped[list["Installation"]] = relationship(back_populates="owner", cascade="all, delete-orphan")
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
