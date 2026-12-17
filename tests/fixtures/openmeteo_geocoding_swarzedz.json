@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "id": 3084130,
+      "name": "Swarzędz",
+      "latitude": 52.41289,
+      "longitude": 17.08503,
+      "elevation": 92.0,
+      "feature_code": "PPLA3",
+      "country_code": "PL",
+      "admin1_id": 3337498,
+      "admin2_id": 7530994,
+      "admin3_id": 7533462,
+      "timezone": "Europe/Warsaw",
+      "population": 29010,
+      "country_id": 798544,
+      "country": "Polska",
+      "admin1": "województwo wielkopolskie",
+      "admin2": "Powiat poznański",
+      "admin3": "Swarzędz"
+    }
+  ],
+  "generationtime_ms": 0.18465519
+}

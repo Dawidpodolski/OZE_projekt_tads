@@ -5,6 +5,8 @@ import requests
 
 PSE_BASE = "https://api.raporty.pse.pl/api"
 OPEN_METEO_ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
+OPEN_METEO_FORECAST = "https://api.open-meteo.com/v1/forecast"
+OPEN_METEO_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
 FIXTURES = Path("tests/fixtures")
 HEADERS = {"User-Agent": "oze-radar-student-project"}
 TIMEOUT = 30
@@ -12,14 +14,10 @@ TIMEOUT = 30
 DATES = ["2025-03-30", "2025-06-15", "2025-10-26"]
 DST_DATES = {"2025-03-30", "2025-10-26"}
 REPORTS = ["rce-pln", "poze-redoze"]
-WEATHER_VARIABLES = "shortwave_radiation,cloud_cover,temperature_2m,wind_speed_100m"
-POINTS = [
-    ("potegowo", 54.47, 17.42),
-    ("banie", 53.10, 14.66),
-    ("margonin", 52.97, 17.09),
-    ("przykona", 52.01, 18.61),
-    ("zuromin", 53.06, 20.06),
-    ("zamosc", 51.00, 22.90),
+WEATHER_VARIABLES = "shortwave_radiation,cloud_cover,temperature_2m"
+CELLS = [
+    ("poznan", 52.50, 17.00),
+    ("krakow", 50.00, 20.00),
 ]
 
 def get_json(url, params=None):
@@ -73,16 +71,16 @@ def probe_page_size():
         except requests.HTTPError as error:
             print(f"  $first={size}: błąd {error}")
 
-def fetch_weather(day):
+def fetch_archive(cells, day):
     params = {
-        "latitude": ",".join(str(lat) for _, lat, _ in POINTS),
-        "longitude": ",".join(str(lon) for _, _, lon in POINTS),
+        "latitude": ",".join(str(lat) for _, lat, _ in cells),
+        "longitude": ",".join(str(lon) for _, _, lon in cells),
         "start_date": day,
         "end_date": day,
         "hourly": WEATHER_VARIABLES,
         "timezone": "GMT",
-        "wind_speed_unit": "ms",
     }
+
     data = get_json(OPEN_METEO_ARCHIVE, params)
     locations = data if isinstance(data, list) else [data]
     print(f"\nOpen-Meteo {day}: lokalizacje {len(locations)}")
@@ -92,6 +90,41 @@ def fetch_weather(day):
     print(f"  utc_offset_seconds: {first.get('utc_offset_seconds')}")
     return data
 
+def fetch_forecast(cells):
+    params = {
+            "latitude": ",".join(str(lat) for _, lat, _ in cells),
+            "longitude": ",".join(str(lon) for _, _, lon in cells),
+            "forecast_days": 2,
+            "hourly": WEATHER_VARIABLES,
+            "timezone": "GMT",
+        }
+    
+    data = get_json(OPEN_METEO_FORECAST, params)
+    locations = data if isinstance(data, list) else [data]
+    print(f"\nOpen-Meteo prognoza: lokalizacje {len(locations)}")
+    first = locations[0]
+    times = first.get("hourly", {}).get("time", [])
+    print(f"  godziny: {len(times)}, pierwsza: {times[0] if times else None}, ostatnia: {times[-1] if times else None}")
+    print(f"  utc_offset_seconds: {first.get('utc_offset_seconds')}")
+    return data
+
+def fetch_geocoding(name):
+    params = {
+        "name": name,
+        "countryCode": "PL",
+        "language": "pl",
+        "count":20,
+    }
+
+    data = get_json(OPEN_METEO_GEOCODING, params)
+    results = data.get("results", [])
+    print(f"\nGeocoding '{name}': wyników {len(results)}")
+    if results:
+        first = results[0]
+        print(f"  pierwszy: {first.get('name')}, {first.get('admin1')}")
+        print(f"  współrzędne: {first.get('latitude')}, {first.get('longitude')}")
+    return data
+    
 def main():
     FIXTURES.mkdir(parents=True, exist_ok=True)
     for report in REPORTS:
@@ -99,9 +132,15 @@ def main():
             pages = fetch_pse_pages(report, f"business_date eq '{business_date}'")
             describe_pse(report, business_date, pages)
             save(f"pse_{report}_{business_date}.json", pages)
-    probe_page_size()
-    for day in DATES:
-        save(f"openmeteo_archive_{day}.json", fetch_weather(day))
+        probe_page_size()
+    archive_day = "2025-06-15"
+    save(f"openmeteo_archive_{archive_day}.json", fetch_archive(CELLS, archive_day))
+    save(f"openmeteo_archive_single_{archive_day}.json", fetch_archive(CELLS[:1], archive_day))
+    save("openmeteo_forecast.json", fetch_forecast(CELLS))
+    save("openmeteo_geocoding_swarzedz.json", fetch_geocoding("Swarzędz"))
+    return 0
+
+    
     return 0
 
 if __name__ == "__main__":
