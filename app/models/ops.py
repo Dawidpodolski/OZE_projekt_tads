@@ -22,7 +22,7 @@ class PipelineRun(db.Model):
     triggered_by:  Mapped[str] = mapped_column(String(50), default="cli")
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    raw_payloads: Mapped[list] = relationship(back_populates="run")
+    raw_payloads: Mapped[list["RawPayload"]] = relationship(back_populates="run")
     dq_results: Mapped[list["DqResult"]] = relationship(back_populates="run", cascade="all, delete-orphan")
 
 

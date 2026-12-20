@@ -52,6 +52,8 @@ class WeatherForecastHourly(db.Model):
     cloud_cover: Mapped[float | None] = mapped_column(Float)
     temperature_2m: Mapped[float | None] = mapped_column(Float)
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    weather_cell: Mapped["WeatherCell"] = relationship(back_populates="forecasts")
     
 
 
